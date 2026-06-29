@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+---
+
+<Base title="Not found — spane" description="The page you’re looking for doesn’t exist.">
+  <section class="nf">
+    <div class="container">
+      <span class="eyebrow">404</span>
+      <h1>Off the pane</h1>
+      <p class="lead">That page isn’t part of this view. Head back to the dashboard.</p>
+      <div class="nf-actions">
+        <a class="btn btn-primary" href="/">Home <Icon name="arrow" size={17} /></a>
+        <a class="btn btn-ghost" href="/docs">Get started</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf { padding-block: 120px; text-align: center; }
+  .nf .lead { margin: 18px auto 0; }
+  .nf-actions { margin-top: 28px; display: flex; gap: 12px; justify-content: center; }
+</style>

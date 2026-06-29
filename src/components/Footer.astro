@@ -1,0 +1,110 @@
+---
+const year = 2026;
+const cols = [
+  {
+    title: 'Product',
+    links: [
+      { href: '/features', label: 'Features' },
+      { href: '/downloads', label: 'Downloads' },
+      { href: '/security', label: 'Security' },
+    ],
+  },
+  {
+    title: 'Resources',
+    links: [
+      { href: '/docs', label: 'Getting started' },
+      { href: 'https://github.com/travisjohnsonga/netpulse', label: 'GitHub repo', external: true },
+      { href: 'https://github.com/travisjohnsonga/netpulse/releases', label: 'Releases', external: true },
+    ],
+  },
+];
+---
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <a href="/" class="brand" aria-label="spane home">
+        <img src="/logo-icon.svg" width="26" height="26" alt="" />
+        <span>spane</span>
+      </a>
+      <p class="footer-tag">
+        Single pane of glass for network &amp; server monitoring. Open source,
+        self-hosted, vendor-agnostic.
+      </p>
+    </div>
+
+    {cols.map((col) => (
+      <nav class="footer-col" aria-label={col.title}>
+        <h4>{col.title}</h4>
+        {col.links.map((l) => (
+          <a
+            href={l.href}
+            {...(l.external ? { target: '_blank', rel: 'noopener' } : {})}
+          >{l.label}</a>
+        ))}
+      </nav>
+    ))}
+  </div>
+
+  <div class="container footer-bottom">
+    <span class="faint">© {year} spane · Apache-2.0 licensed</span>
+    <span class="faint mono">spane — single pane</span>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: 1px solid var(--border-soft);
+    background: var(--bg-elev);
+    padding-top: 56px;
+  }
+  .footer-inner {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 40px;
+    padding-bottom: 44px;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text);
+    font-weight: 700;
+    font-size: 1.1rem;
+    letter-spacing: -0.04em;
+  }
+  .footer-tag {
+    margin-top: 14px;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    max-width: 34ch;
+  }
+  .footer-col { display: flex; flex-direction: column; gap: 11px; }
+  .footer-col h4 {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    font-weight: 500;
+    margin-bottom: 4px;
+  }
+  .footer-col a { color: var(--text-muted); font-size: 0.92rem; }
+  .footer-col a:hover { color: var(--text); }
+
+  .footer-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: 22px;
+    border-top: 1px solid var(--border-soft);
+    font-size: 0.82rem;
+  }
+  .mono { font-family: var(--font-mono); letter-spacing: 0.02em; }
+
+  @media (max-width: 720px) {
+    .footer-inner { grid-template-columns: 1fr 1fr; }
+    .footer-brand { grid-column: 1 / -1; }
+    .footer-bottom { flex-direction: column; gap: 8px; align-items: flex-start; }
+  }
+</style>

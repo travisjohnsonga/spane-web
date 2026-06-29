@@ -1,0 +1,269 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+
+const groups = [
+  {
+    id: 'servers',
+    icon: 'server',
+    eyebrow: 'Agent monitoring',
+    title: 'Server monitoring, by agent',
+    intro:
+      'A single static binary (the Linux core build is stdlib-only) enrolls with a one-time token, receives a unique client certificate, and pushes metrics over mutual TLS. It opens no inbound ports.',
+    items: [
+      ['System metrics', 'CPU, memory, disk, and network — collected per-core, per-mount, and per-interface, on a default 30-second interval.'],
+      ['Service & process collection', 'Optional running-process and service-state collection via systemd / Windows SCM.'],
+      ['Role-based health', 'Functional checks for DNS, DHCP, NPS, Domain Controller, Web, Database, File, and Syslog roles — not just “is it up,” but “is it doing its job.”'],
+      ['Unified inventory', 'Agent metrics land in the same InfluxDB measurements as SNMP/REST collection, so servers appear on the Servers page with full drill-down.'],
+      ['Cross-platform', 'Linux amd64 / arm64 and Windows amd64, each a hardened low-privilege system service.'],
+    ],
+  },
+  {
+    id: 'network',
+    icon: 'network',
+    eyebrow: 'Agentless monitoring',
+    title: 'Network device monitoring',
+    intro:
+      'Discover and enrich devices across four tiers, then poll them over SNMP and SSH — with streaming telemetry where the platform supports it.',
+    items: [
+      ['SNMP polling', 'SNMP v3 (recommended) or v2c, with ~1,800 vendor + standard MIBs for OID resolution and REST API enrichment (e.g. AOS-CX).'],
+      ['Reachability & latency', 'Ping/ICMP reachability with round-trip-time (RTT) latency monitoring and alerting.'],
+      ['Interface & environment', 'Interface utilization and statistics, plus environment telemetry — temperature, fans, PSU — and PoE budget tracking with alerts.'],
+      ['Streaming telemetry', 'gRPC/gNMI and Cisco MDT streaming telemetry on supported platforms, with SNMP polling as the fallback.'],
+      ['Discovery & enrichment', 'Four-tier discovery, LLDP/CDP topology mapping, ARP/MAC table collection with OUI lookup, and manual topology links for LLDP-less devices.'],
+    ],
+  },
+  {
+    id: 'flow',
+    icon: 'flow',
+    eyebrow: 'Traffic visibility',
+    title: 'Flow analytics',
+    intro:
+      'See what is actually traversing the network, not just interface counters.',
+    items: [
+      ['NetFlow & sFlow', 'NetFlow v5/v9/IPFIX on UDP 2055 and sFlow on UDP 6343, ingested and indexed for query.'],
+      ['DNS enrichment', 'Optional DNS hostname enrichment turns flow endpoints into readable names.'],
+      ['Flow alerting', 'Flow-threshold alerts feed the same unified alerting engine.'],
+      ['WAN & circuits', 'WAN circuit tracking — provider/contract/cost, bandwidth, 95th-percentile trending, and contract-expiry alerts.'],
+    ],
+  },
+  {
+    id: 'alerting',
+    icon: 'bell',
+    eyebrow: 'One engine',
+    title: 'Unified alerting',
+    intro:
+      'Servers and network gear share a single alerting pipeline — no second tool to reconcile.',
+    items: [
+      ['Team routing & escalation', 'Route alerts to teams with escalation policies, so the right person is paged.'],
+      ['Maintenance windows', 'Suppress expected noise during planned work with maintenance windows.'],
+      ['Channels', 'Email, Slack, and Discord delivery, plus bulk alert actions for triage at scale.'],
+      ['Custom thresholds', 'Custom alerts over InfluxDB metrics for both agent and SNMP-sourced data.'],
+    ],
+  },
+  {
+    id: 'logs',
+    icon: 'logs',
+    eyebrow: 'Central logs',
+    title: 'Log forwarding & central logs',
+    intro:
+      'Device syslog and forwarded server logs converge in one searchable store on OpenSearch.',
+    items: [
+      ['Syslog receiver', 'Devices forward syslog (UDP 514) directly to spane.'],
+      ['Anomaly detection', 'Log anomaly detection surfaces unusual patterns and feeds the unified risk score.'],
+      ['Searchable history', 'Logs and flows are indexed for fast query and retention-aware storage.'],
+    ],
+  },
+  {
+    id: 'compliance',
+    icon: 'shield',
+    eyebrow: 'Risk & governance',
+    title: 'Compliance, config & CVE',
+    intro:
+      'Continuous configuration governance with a single weighted risk view.',
+    items: [
+      ['Compliance scoring', 'Jinja2 rule engine with LLDP-aware interface rules and role-consistency checks, scored A–F and run daily, automatically.'],
+      ['Config backup & diff', 'Full config backup (SSH + REST), change detection and diffs, and running-vs-startup mismatch alerts.'],
+      ['CVE intelligence', 'CVE intelligence and lifecycle/EOL tracking, rolled into unified risk scoring.'],
+      ['Reports', 'Daily / weekly / monthly / quarterly and compliance reports, plus TV/NOC dashboards with auto-rotation.'],
+    ],
+  },
+  {
+    id: 'platform',
+    icon: 'layers',
+    eyebrow: 'Operations',
+    title: 'Platform & multi-site',
+    intro:
+      'Built to run many sites from one self-hosted deployment, with the operational guardrails to keep it healthy.',
+    items: [
+      ['Multi-site roll-up', 'Site-aware inventory, dashboards, and reporting across locations from a single deployment.'],
+      ['RBAC & audit', 'Role-based access control, audit logging, and OpenBao-backed secrets management.'],
+      ['Safe updates', 'One-command updates with a tagged rollback point, automatic DB backup, explicit migrations, and a health check.'],
+      ['Resilient deploy', 'Docker Compose deploy with AES-256 backups (local/SCP/Git/S3), watchdog auto-recovery, and systemd auto-start.'],
+    ],
+  },
+];
+
+const matrix = [
+  ['Cisco IOS / IOS-XE', '✓', '✓', '✓', '✓', '—'],
+  ['Cisco NX-OS / IOS-XR', '✓', '✓', '✓', '✓', '—'],
+  ['Juniper JunOS', '✓', '✓', '✓', '✓', '—'],
+  ['Arista EOS', '✓', '✓', '✓', '✓', '—'],
+  ['HPE AOS-CX', '✓', '✓', '—', '✓', '✓'],
+  ['Fortinet FortiOS', '✓', '✓', '—', '✓', '—'],
+  ['Palo Alto PAN-OS', '✓', '✓', '—', '✓', '—'],
+  ['SonicWall (v7 / v8)', '✓', '✓', '—', '✓', '—'],
+];
+---
+
+<Base
+  title="Features — spane"
+  description="The real capabilities of spane: agent server monitoring, SNMP/reachability network monitoring, flow analytics, unified alerting, central logs, compliance/CVE, role-based health, and multi-site."
+>
+  <section class="page-head section-tight">
+    <div class="container">
+      <span class="eyebrow">Features</span>
+      <h1>One platform for the whole stack</h1>
+      <p class="lead">
+        spane collects from servers and network devices natively, then runs a
+        single alerting, logging, and compliance layer over both. Here is what it
+        actually does.
+      </p>
+
+      <nav class="jump" aria-label="Sections">
+        {groups.map((g) => <a href={`#${g.id}`}>{g.title}</a>)}
+      </nav>
+    </div>
+  </section>
+
+  {groups.map((g, i) => (
+    <>
+      <hr class="hr" />
+      <section id={g.id} class="feature-group">
+        <div class="container fg-inner">
+          <div class="fg-head">
+            <div class="card-icon"><Icon name={g.icon} /></div>
+            <span class="eyebrow">{g.eyebrow}</span>
+            <h2>{g.title}</h2>
+            <p class="muted">{g.intro}</p>
+          </div>
+          <div class="fg-items">
+            {g.items.map(([t, d]) => (
+              <div class="fg-item">
+                <h3>{t}</h3>
+                <p>{d}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    </>
+  ))}
+
+  <hr class="hr" />
+
+  <!-- platform matrix -->
+  <section>
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Coverage</span>
+        <h2>Validated platform support</h2>
+        <p>Telemetry and access paths verified against lab hardware. Per-platform guides ship in the docs.</p>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data">
+          <thead>
+            <tr>
+              <th>Platform</th>
+              <th>SNMP</th>
+              <th>SSH</th>
+              <th>gNMI/MDT</th>
+              <th>Syslog</th>
+              <th>Environment</th>
+            </tr>
+          </thead>
+          <tbody>
+            {matrix.map((row) => (
+              <tr>
+                <td><strong>{row[0]}</strong></td>
+                {row.slice(1).map((c) => <td>{c}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="faint matrix-note">
+        Plus Aruba AOS, MikroTik, and 100+ vendors via SNMP/MIB resolution.
+        See the repo for the full, current matrix.
+      </p>
+    </div>
+  </section>
+
+  <hr class="hr" />
+
+  <section class="cta">
+    <div class="container cta-inner">
+      <h2>See it on your own infrastructure</h2>
+      <p class="muted">Deploy with one command, then enroll an agent and add a device.</p>
+      <div class="cta-actions">
+        <a class="btn btn-primary" href="/docs">Get started <Icon name="arrow" size={17} /></a>
+        <a class="btn btn-ghost" href="/downloads">Downloads</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .page-head h1 { margin: 14px 0 18px; }
+  .jump {
+    margin-top: 30px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .jump a {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    background: var(--bg-elev);
+    border-radius: 6px;
+    padding: 6px 11px;
+  }
+  .jump a:hover { color: var(--text); border-color: #2b3850; }
+
+  .fg-inner { display: grid; grid-template-columns: 0.85fr 1.15fr; gap: 48px; align-items: start; }
+  .fg-head { position: sticky; top: 84px; }
+  .fg-head .eyebrow { margin-top: 18px; margin-bottom: 12px; }
+  .fg-head h2 { margin-bottom: 14px; }
+  .fg-head p { font-size: 0.98rem; }
+
+  .fg-items { display: grid; gap: 14px; }
+  .fg-item {
+    border: 1px solid var(--border-soft);
+    background: var(--bg-card);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    transition: border-color 0.15s ease;
+  }
+  .fg-item:hover { border-color: #273248; }
+  .fg-item h3 { font-size: 1rem; margin-bottom: 5px; }
+  .fg-item p { color: var(--text-muted); font-size: 0.93rem; }
+
+  .matrix-note { margin-top: 14px; font-size: 0.84rem; }
+
+  .cta { text-align: center; }
+  .cta-inner {
+    max-width: 640px; margin: 0 auto; padding: 56px 32px;
+    border: 1px solid var(--border-soft); border-radius: 18px;
+    background: radial-gradient(600px 240px at 50% 0%, rgba(37,99,235,0.12), transparent 70%), var(--bg-elev);
+  }
+  .cta-inner p { margin: 16px auto 0; }
+  .cta-actions { margin-top: 28px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+  @media (max-width: 820px) {
+    .fg-inner { grid-template-columns: 1fr; gap: 26px; }
+    .fg-head { position: static; }
+  }
+</style>

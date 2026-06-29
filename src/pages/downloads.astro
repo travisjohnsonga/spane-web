@@ -1,0 +1,239 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+
+const RELEASES = 'https://github.com/travisjohnsonga/netpulse/releases';
+---
+
+<Base
+  title="Downloads — spane agent"
+  description="Install the spane monitoring agent on Linux and Windows. One-line install commands, platform notes, and GitHub release binaries."
+>
+  <section class="page-head section-tight">
+    <div class="container">
+      <span class="eyebrow">Downloads</span>
+      <h1>Install the spane agent</h1>
+      <p class="lead">
+        The agent enrolls into your spane server with a one-time token, gets a
+        unique mTLS client certificate, and pushes metrics outbound — no inbound
+        ports. Generate a token in <strong class="hl">Settings → Agents</strong>,
+        then run the command for your platform.
+      </p>
+      <div class="head-actions">
+        <a class="btn btn-ghost" href={RELEASES} target="_blank" rel="noopener">
+          <Icon name="download" size={17} /> GitHub releases
+        </a>
+        <a class="btn btn-ghost" href="/docs#agent">Enrollment guide</a>
+      </div>
+    </div>
+  </section>
+
+  <hr class="hr" />
+
+  <section>
+    <div class="container">
+      <!-- Linux -->
+      <div class="dl-block" id="linux">
+        <div class="dl-meta">
+          <div class="card-icon"><Icon name="terminal" /></div>
+          <h2>Linux</h2>
+          <p class="muted">amd64 &amp; arm64 · hardened systemd service · stdlib-only core build</p>
+          <div class="arch-pills">
+            <span class="tag">linux/amd64</span>
+            <span class="tag">linux/arm64</span>
+          </div>
+        </div>
+
+        <div class="dl-code">
+          <div class="code" data-copy>
+            <div class="code-head">
+              <span>one-line install · run with sudo</span>
+              <button class="copy-btn" type="button" aria-label="Copy">Copy</button>
+            </div>
+            <pre><code><span class="tok-cmd">curl</span> <span class="tok-flag">-fsSL</span> https://YOUR_SPANE/agent/install | <span class="tok-cmd">sudo bash</span> -s -- \
+  <span class="tok-flag">--server</span> <span class="tok-str">https://YOUR_SPANE</span> \
+  <span class="tok-flag">--token</span> <span class="tok-str">YOUR_ENROLLMENT_TOKEN</span></code></pre>
+          </div>
+
+          <details class="dl-extra">
+            <summary>Self-signed server certificate</summary>
+            <div class="code" data-copy>
+              <div class="code-head"><span>add -k / --insecure</span><button class="copy-btn" type="button" aria-label="Copy">Copy</button></div>
+              <pre><code><span class="tok-cmd">curl</span> <span class="tok-flag">-fsSL -k</span> https://YOUR_SPANE/agent/install | <span class="tok-cmd">sudo bash</span> -s -- \
+  <span class="tok-flag">--server</span> <span class="tok-str">https://YOUR_SPANE</span> \
+  <span class="tok-flag">--token</span> <span class="tok-str">YOUR_ENROLLMENT_TOKEN</span> \
+  <span class="tok-flag">--insecure</span></code></pre>
+            </div>
+          </details>
+
+          <details class="dl-extra">
+            <summary>Manual install (download binary + enroll)</summary>
+            <div class="code" data-copy>
+              <div class="code-head"><span>manual</span><button class="copy-btn" type="button" aria-label="Copy">Copy</button></div>
+              <pre><code><span class="tok-comment"># match your server arch: linux-amd64 or linux-arm64</span>
+<span class="tok-cmd">sudo curl</span> <span class="tok-flag">-fsSL</span> https://YOUR_SPANE/agent/download/linux-amd64 \
+  <span class="tok-flag">-o</span> /usr/local/bin/netpulse-agent
+<span class="tok-cmd">sudo chmod</span> +x /usr/local/bin/netpulse-agent
+
+<span class="tok-cmd">sudo</span> netpulse-agent <span class="tok-flag">--enroll</span> <span class="tok-str">YOUR_TOKEN</span> <span class="tok-flag">--server</span> <span class="tok-str">https://YOUR_SPANE</span> \
+  <span class="tok-flag">--config</span> /etc/netpulse-agent/config.json
+<span class="tok-cmd">sudo systemctl</span> enable --now netpulse-agent</code></pre>
+            </div>
+          </details>
+
+          <ul class="checklist dl-notes">
+            <li>Installs and starts a low-privilege <code>netpulse-agent</code> systemd unit.</li>
+            <li>Re-running is safe — it re-enrolls in place and rotates the certificate.</li>
+            <li>Verify: <code>systemctl status netpulse-agent</code> and check <strong>Servers → All Servers</strong>.</li>
+          </ul>
+        </div>
+      </div>
+
+      <hr class="hr dl-divider" />
+
+      <!-- Windows -->
+      <div class="dl-block" id="windows">
+        <div class="dl-meta">
+          <div class="card-icon"><Icon name="terminal" /></div>
+          <h2>Windows</h2>
+          <p class="muted">amd64 · runs as a Windows Service</p>
+          <div class="arch-pills">
+            <span class="tag">windows/amd64</span>
+          </div>
+        </div>
+
+        <div class="dl-code">
+          <div class="code" data-copy>
+            <div class="code-head">
+              <span>PowerShell · run as Administrator</span>
+              <button class="copy-btn" type="button" aria-label="Copy">Copy</button>
+            </div>
+            <pre><code><span class="tok-comment"># download the binary, then enroll + install the service</span>
+<span class="tok-cmd">Invoke-WebRequest</span> <span class="tok-flag">-Uri</span> <span class="tok-str">"https://YOUR_SPANE/agent/download/windows-amd64"</span> `
+  <span class="tok-flag">-OutFile</span> <span class="tok-str">"$env:ProgramFiles\spane\netpulse-agent.exe"</span>
+
+<span class="tok-cmd">& </span><span class="tok-str">"$env:ProgramFiles\spane\netpulse-agent.exe"</span> <span class="tok-flag">--enroll</span> <span class="tok-str">YOUR_TOKEN</span> `
+  <span class="tok-flag">--server</span> <span class="tok-str">"https://YOUR_SPANE"</span> <span class="tok-flag">--config</span> <span class="tok-str">"$env:ProgramData\spane\config.json"</span>
+
+<span class="tok-cmd">& </span><span class="tok-str">"$env:ProgramFiles\spane\netpulse-agent.exe"</span> <span class="tok-flag">--install-service</span></code></pre>
+          </div>
+
+          <div class="callout">
+            <Icon name="shield" size={18} />
+            <p>
+              The <code>/agent/install.ps1</code> one-liner endpoint is not wired up
+              yet — install Windows agents manually with the commands above. Add
+              <code>-Insecure</code> for a self-signed server certificate.
+            </p>
+          </div>
+
+          <ul class="checklist dl-notes">
+            <li>Requires an elevated (Administrator) PowerShell session.</li>
+            <li>Runs as a Windows Service; collects CPU / memory / disk / network and role health.</li>
+          </ul>
+        </div>
+      </div>
+
+      <hr class="hr dl-divider" />
+
+      <!-- Releases / verify -->
+      <div class="dl-block" id="releases">
+        <div class="dl-meta">
+          <div class="card-icon"><Icon name="download" /></div>
+          <h2>Release binaries</h2>
+          <p class="muted">Pinned versions &amp; checksums</p>
+        </div>
+        <div class="dl-code">
+          <p class="muted releases-copy">
+            The installer pulls the matching binary straight from your spane
+            server, so it always matches your deployment. For air-gapped installs
+            or to pin a specific version, download signed binaries and checksums
+            from GitHub releases.
+          </p>
+          <a class="btn btn-primary" href={RELEASES} target="_blank" rel="noopener">
+            View releases on GitHub <Icon name="arrow" size={17} />
+          </a>
+          <p class="faint verify-note">
+            Verifying signed binaries? See <a href="/security#signing">Security → code signing</a>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .page-head h1 { margin: 14px 0 18px; }
+  .head-actions { margin-top: 26px; display: flex; gap: 12px; flex-wrap: wrap; }
+
+  .dl-block { display: grid; grid-template-columns: 280px 1fr; gap: 48px; align-items: start; }
+  .dl-divider { margin-block: 56px; }
+  .dl-meta { position: sticky; top: 84px; }
+  .dl-meta h2 { margin: 6px 0 10px; }
+  .dl-meta p { font-size: 0.92rem; }
+  .arch-pills { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .tag {
+    font-family: var(--font-mono); font-size: 0.76rem; color: var(--text-muted);
+    border: 1px solid var(--border); background: var(--bg-elev);
+    border-radius: 6px; padding: 5px 10px;
+  }
+
+  .dl-code { min-width: 0; }
+  .copy-btn {
+    font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.05em;
+    color: var(--text-muted); background: transparent;
+    border: 1px solid var(--border); border-radius: 6px;
+    padding: 3px 10px; cursor: pointer; transition: all 0.15s ease;
+  }
+  .copy-btn:hover { color: var(--text); border-color: #2b3850; }
+  .copy-btn.copied { color: var(--ok); border-color: rgba(52,211,153,0.4); }
+
+  .dl-extra { margin-top: 12px; }
+  .dl-extra summary {
+    cursor: pointer; font-size: 0.88rem; color: var(--text-muted);
+    padding: 8px 0; list-style: none; user-select: none;
+  }
+  .dl-extra summary::before { content: '+ '; color: var(--accent); font-family: var(--font-mono); }
+  .dl-extra[open] summary::before { content: '− '; }
+  .dl-extra summary:hover { color: var(--text); }
+  .dl-extra .code { margin-top: 6px; }
+
+  .dl-notes { margin-top: 18px; }
+  .dl-notes li { font-size: 0.9rem; }
+
+  .callout {
+    display: flex; gap: 12px; align-items: flex-start;
+    margin-top: 16px; padding: 14px 16px;
+    border: 1px solid var(--accent-line); background: var(--accent-soft);
+    border-radius: var(--radius-sm);
+  }
+  .callout svg { color: var(--accent); flex: 0 0 auto; margin-top: 2px; }
+  .callout p { font-size: 0.88rem; color: var(--text-muted); }
+
+  .releases-copy { max-width: 60ch; margin-bottom: 22px; }
+  .verify-note { margin-top: 16px; font-size: 0.86rem; }
+
+  @media (max-width: 820px) {
+    .dl-block { grid-template-columns: 1fr; gap: 22px; }
+    .dl-meta { position: static; }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-copy]').forEach((block) => {
+    const btn = block.querySelector<HTMLButtonElement>('.copy-btn');
+    const code = block.querySelector('pre');
+    if (!btn || !code) return;
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(code.innerText.trim());
+        btn.textContent = 'Copied';
+        btn.classList.add('copied');
+        setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 1600);
+      } catch {
+        btn.textContent = 'Error';
+        setTimeout(() => { btn.textContent = 'Copy'; }, 1600);
+      }
+    });
+  });
+</script>

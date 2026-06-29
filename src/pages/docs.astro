@@ -1,0 +1,226 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+
+const steps = [
+  {
+    n: '01',
+    id: 'deploy',
+    title: 'Deploy spane',
+    body: 'spane self-hosts on Ubuntu 22.04 / 24.04 LTS via Docker Compose. The installer sets up Docker, pulls the stack, and runs interactive setup.',
+    code: {
+      label: 'on the spane server',
+      lines: [
+        ['comment', '# review the script first — never pipe to bash blind'],
+        ['cmd', 'curl -fsSL https://raw.githubusercontent.com/travisjohnsonga/netpulse/main/scripts/install.sh \\'],
+        ['plain', '  | bash'],
+      ],
+    },
+    notes: [
+      'Setup generates secure secrets, initializes OpenBao, and creates your admin account (password 12+ chars).',
+      'First boot takes 2–3 minutes while services initialize — follow with docker compose logs -f api.',
+      'Access the UI at https://YOUR_SERVER_IP and log in with the admin credentials.',
+    ],
+  },
+  {
+    n: '02',
+    id: 'agent',
+    title: 'Enroll a server agent',
+    body: 'In the UI, go to Settings → Agents → Generate Token, choose the target OS and expiry, then run the one-liner on the server you want to monitor. The agent generates its keypair locally and sends only a CSR.',
+    code: {
+      label: 'on the server to monitor (Linux)',
+      lines: [
+        ['cmd', 'curl -fsSL https://YOUR_SPANE/agent/install | sudo bash -s -- \\'],
+        ['plain', '  --server '], ['str', 'https://YOUR_SPANE'], ['plain', ' \\'],
+        ['plain', '  --token '], ['str', 'YOUR_ENROLLMENT_TOKEN'],
+      ],
+    },
+    notes: [
+      'The agent installs as a hardened, low-privilege systemd service and starts immediately.',
+      'For a self-signed server cert, add -k to curl and --insecure to the agent.',
+      'First metrics arrive within one collection interval (default 30s); the host appears under Servers → All Servers.',
+    ],
+  },
+  {
+    n: '03',
+    id: 'device',
+    title: 'Add a network device',
+    body: 'Network gear needs no agent. Discover a subnet or add a device by hand, supply SNMP/SSH credentials, and spane begins polling.',
+    code: {
+      label: 'in the UI',
+      lines: [
+        ['comment', '# option A — discovery'],
+        ['plain', 'Settings → Discovery → new job → enter subnet → approve devices'],
+        ['comment', ''],
+        ['comment', '# option B — manual'],
+        ['plain', 'Devices → + Add Device → enter IP + credential profile'],
+      ],
+    },
+    notes: [
+      'Configure SNMP v3 (recommended) or v2c and SSH access on the device for full telemetry.',
+      'Point device syslog at the spane IP (UDP 514) to pull logs into central logging.',
+      'Optional: enable gNMI/MDT (port 57400) on supported platforms for streaming telemetry.',
+    ],
+  },
+];
+
+const ports = [
+  ['443', 'TCP', 'HTTPS Web UI + agent mTLS', 'Inbound'],
+  ['514', 'UDP', 'Syslog receiver', 'Inbound from devices'],
+  ['57400', 'TCP', 'gNMI / MDT streaming', 'Inbound from devices'],
+  ['2055', 'UDP', 'NetFlow / sFlow', 'Inbound from devices'],
+  ['161', 'UDP', 'SNMP polls', 'Outbound to devices'],
+  ['22', 'TCP', 'SSH config collection', 'Outbound to devices'],
+];
+
+const moreDocs = [
+  ['Architecture', 'The 24-service stack: Django API, PostgreSQL, InfluxDB, OpenSearch, NATS, Valkey, OpenBao.'],
+  ['Agent configuration', 'Collection intervals, role checks, and service monitoring options.'],
+  ['Metrics & alerting', 'Custom alerts over InfluxDB metrics, team routing, and escalation.'],
+  ['Backup & restore', 'AES-256 backups to local / SCP / Git / S3 and the safe-update flow.'],
+];
+
+// Build syntax-highlighted HTML for each step's code block. Each line is a
+// [token, text] pair; we escape the text and wrap it in a token span, one per line.
+const esc = (s: string) =>
+  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+for (const s of steps) {
+  (s.code as any).html = s.code.lines
+    .map((l) => `<span class="tok-${l[0]}">${esc(l[1])}</span>`)
+    .join('\n');
+}
+---
+
+<Base
+  title="Getting started — spane"
+  description="Deploy spane, enroll a server agent, and add a network device. A getting-started guide for the unified monitoring platform."
+>
+  <section class="page-head section-tight">
+    <div class="container doc-grid">
+      <aside class="doc-side" aria-label="On this page">
+        <span class="mono-label">Getting started</span>
+        <a href="#deploy">1 · Deploy spane</a>
+        <a href="#agent">2 · Enroll an agent</a>
+        <a href="#device">3 · Add a device</a>
+        <a href="#ports">Network ports</a>
+        <a href="#more">Go deeper</a>
+        <div class="doc-side-note">
+          <p class="faint">
+            This is a starter guide. Full reference docs live in the
+            <a href="https://github.com/travisjohnsonga/netpulse/tree/main/docs" target="_blank" rel="noopener">repository</a>.
+          </p>
+        </div>
+      </aside>
+
+      <div class="doc-main">
+        <span class="eyebrow">Documentation</span>
+        <h1>Getting started</h1>
+        <p class="lead">
+          Three steps: deploy spane, enroll a server agent, add a network device.
+          You will have unified metrics, alerting, and logs flowing in minutes.
+        </p>
+
+        <div class="prereq card">
+          <h3>Before you begin</h3>
+          <ul class="checklist">
+            <li>A host running Ubuntu 22.04 or 24.04 LTS (4+ cores, 8&nbsp;GB+ RAM for a small fleet)</li>
+            <li>Docker Engine 24+ and Docker Compose v2.20+</li>
+            <li>Outbound HTTPS (443) reachable from the servers and devices you monitor</li>
+          </ul>
+        </div>
+
+        {steps.map((s) => (
+          <article id={s.id} class="step">
+            <div class="step-head">
+              <span class="step-n">{s.n}</span>
+              <h2>{s.title}</h2>
+            </div>
+            <p class="step-body muted">{s.body}</p>
+
+            <div class="code">
+              <div class="code-head"><span>{s.code.label}</span><span>shell</span></div>
+              <pre set:html={s.code.html} />
+            </div>
+
+            <ul class="checklist step-notes">
+              {s.notes.map((n) => <li set:html={n} />)}
+            </ul>
+          </article>
+        ))}
+
+        <article id="ports" class="step">
+          <div class="step-head"><span class="step-n"><Icon name="route" size={18} /></span><h2>Network ports</h2></div>
+          <p class="step-body muted">Open these on the spane server. Agents are outbound-only and need none.</p>
+          <div class="table-wrap">
+            <table class="data">
+              <thead><tr><th>Port</th><th>Proto</th><th>Service</th><th>Direction</th></tr></thead>
+              <tbody>
+                {ports.map((p) => (
+                  <tr><td><strong>{p[0]}</strong></td><td>{p[1]}</td><td>{p[2]}</td><td>{p[3]}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <article id="more" class="step">
+          <div class="step-head"><span class="step-n"><Icon name="compass" size={18} /></span><h2>Go deeper</h2></div>
+          <p class="step-body muted">This guide is intentionally a skeleton — these references expand each area.</p>
+          <div class="grid grid-2 more-grid">
+            {moreDocs.map(([t, d]) => (
+              <a class="card more-card" href="https://github.com/travisjohnsonga/netpulse/tree/main/docs" target="_blank" rel="noopener">
+                <h3>{t} <Icon name="arrow" size={15} /></h3>
+                <p>{d}</p>
+              </a>
+            ))}
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .doc-grid { display: grid; grid-template-columns: 220px 1fr; gap: 56px; align-items: start; }
+
+  .doc-side { position: sticky; top: 84px; display: flex; flex-direction: column; gap: 4px; }
+  .doc-side .mono-label {
+    font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--text-faint); margin-bottom: 8px;
+  }
+  .doc-side a { color: var(--text-muted); font-size: 0.9rem; padding: 6px 10px; border-radius: 7px; border-left: 2px solid transparent; }
+  .doc-side a:hover { color: var(--text); background: var(--bg-elev); }
+  .doc-side-note { margin-top: 18px; padding: 14px; border: 1px solid var(--border-soft); border-radius: var(--radius-sm); }
+  .doc-side-note p { font-size: 0.84rem; line-height: 1.5; }
+
+  .doc-main h1 { margin: 14px 0 18px; }
+  .prereq { margin: 30px 0 10px; }
+  .prereq h3 { margin-bottom: 14px; }
+
+  .step { padding-top: 44px; }
+  .step-head { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+  .step-n {
+    flex: 0 0 auto;
+    display: grid; place-items: center;
+    min-width: 40px; height: 40px; padding-inline: 10px;
+    font-family: var(--font-mono); font-size: 0.92rem; font-weight: 600;
+    color: var(--accent);
+    background: var(--accent-soft); border: 1px solid var(--accent-line);
+    border-radius: 9px;
+  }
+  .step-body { margin-bottom: 18px; max-width: 62ch; }
+  .step-notes { margin-top: 18px; }
+
+  .tok-plain { color: #cbd5e1; }
+
+  .more-grid { margin-top: 4px; }
+  .more-card h3 { display: flex; align-items: center; gap: 6px; font-size: 1rem; }
+  .more-card:hover h3 { color: var(--accent); }
+
+  @media (max-width: 820px) {
+    .doc-grid { grid-template-columns: 1fr; gap: 24px; }
+    .doc-side { position: static; flex-direction: row; flex-wrap: wrap; }
+    .doc-side .mono-label { width: 100%; }
+    .doc-side-note { display: none; }
+  }
+</style>

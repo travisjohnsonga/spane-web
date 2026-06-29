@@ -1,0 +1,282 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+
+const highlights = [
+  {
+    icon: 'server',
+    title: 'Agent-based server monitoring',
+    body: 'A single static binary streams CPU, memory, disk, and network — per-core, per-mount, per-interface — plus service and role health. Outbound-only, no inbound ports.',
+  },
+  {
+    icon: 'network',
+    title: 'Network device monitoring',
+    body: 'SNMP v3 polling, reachability and ping-latency, interface utilization, environment telemetry, and streaming gNMI/MDT — across Cisco, Juniper, Arista, Fortinet, Palo Alto and more.',
+  },
+  {
+    icon: 'bell',
+    title: 'Unified alerting',
+    body: 'One alerting engine over servers and network gear. Team routing, escalation, maintenance windows, and bulk actions — email, Slack, and Discord.',
+  },
+  {
+    icon: 'logs',
+    title: 'Central logs',
+    body: 'Syslog from devices and forwarded server logs land in one searchable store, with anomaly detection feeding the same risk view.',
+  },
+  {
+    icon: 'shield',
+    title: 'Compliance & CVE',
+    body: 'Weighted config-compliance scoring (A–F), running-vs-startup checks, CVE intelligence, and lifecycle/EOL tracking — run daily, automatically.',
+  },
+  {
+    icon: 'sites',
+    title: 'Multi-site',
+    body: 'Roll up many locations into one view. Site-aware inventory, dashboards, and reporting from a single self-hosted deployment.',
+  },
+];
+
+const platforms = [
+  'Cisco IOS-XE', 'Cisco NX-OS', 'Juniper JunOS', 'Arista EOS',
+  'Fortinet FortiOS', 'Palo Alto PAN-OS', 'HPE AOS-CX', 'SonicWall',
+];
+---
+
+<Base title="spane — unified network & server monitoring">
+  <!-- ===================== HERO ===================== -->
+  <section class="hero">
+    <div class="container">
+      <span class="pill"><span class="dot"></span>Single pane of glass · self-hosted · open source</span>
+
+      <h1 class="hero-title">
+        Unified network<br />&amp; server monitoring
+      </h1>
+
+      <p class="lead hero-lead">
+        spane brings agent-based server metrics and SNMP/reachability network
+        monitoring onto one platform — with unified alerting, central logs, and
+        compliance. <strong class="hl">spane</strong> is short for <em>single pane</em>:
+        your whole infrastructure on one pane of glass.
+      </p>
+
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="/docs">
+          Get started <Icon name="arrow" size={17} />
+        </a>
+        <a class="btn btn-ghost" href="/features">Explore features</a>
+      </div>
+
+      <div class="hero-strip">
+        <div><span class="num">2</span><span class="lbl">domains, one platform</span></div>
+        <div class="vr"></div>
+        <div><span class="num">SNMP · gNMI · agent</span><span class="lbl">collection paths</span></div>
+        <div class="vr"></div>
+        <div><span class="num">mTLS</span><span class="lbl">outbound-only agents</span></div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="hr" />
+
+  <!-- ===================== TWO PILLARS ===================== -->
+  <section>
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">One platform, two domains</span>
+        <h2>Servers and network gear, finally in the same place</h2>
+        <p>
+          Most teams run one tool for servers and another for the network, then
+          stitch the alerts together by hand. spane collects both natively and
+          normalizes them into the same inventory, metrics, and alerting.
+        </p>
+      </div>
+
+      <div class="grid grid-2 pillars">
+        <div class="card pillar">
+          <div class="card-icon"><Icon name="server" /></div>
+          <h3>Servers — by agent</h3>
+          <p>
+            Enroll a lightweight agent with a one-time token. It collects system
+            metrics and functional health, then pushes over mutual TLS.
+          </p>
+          <ul class="checklist">
+            <li>CPU / memory / disk / network, per-component</li>
+            <li>Service &amp; running-process collection</li>
+            <li>Role checks — DNS, DHCP, AD/DC, Web, DB, File, Syslog, NPS</li>
+            <li>Linux (amd64 / arm64) and Windows (amd64)</li>
+          </ul>
+        </div>
+
+        <div class="card pillar">
+          <div class="card-icon"><Icon name="network" /></div>
+          <h3>Network — agentless</h3>
+          <p>
+            Point spane at your subnets. It discovers, enriches, and polls
+            devices over SNMP and SSH — no agent on the gear.
+          </p>
+          <ul class="checklist">
+            <li>SNMP v3 polling + reachability / ping-latency / RTT</li>
+            <li>Interface utilization, environment (temp/fans/PSU), PoE</li>
+            <li>NetFlow / sFlow / IPFIX flow analytics</li>
+            <li>LLDP/CDP topology + config backup &amp; compliance</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="platform-row">
+        <span class="faint mono-label">Validated platforms</span>
+        <div class="platform-tags">
+          {platforms.map((p) => <span class="tag">{p}</span>)}
+          <a class="tag tag-link" href="/features">+ more →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="hr" />
+
+  <!-- ===================== HIGHLIGHTS ===================== -->
+  <section>
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Capabilities</span>
+        <h2>Everything routes through one view</h2>
+        <p>
+          Collection is unified, so alerting, logging, compliance, and reporting
+          are too. No connectors, no second console.
+        </p>
+      </div>
+
+      <div class="grid grid-3">
+        {highlights.map((h) => (
+          <div class="card">
+            <div class="card-icon"><Icon name={h.icon} /></div>
+            <h3>{h.title}</h3>
+            <p>{h.body}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <hr class="hr" />
+
+  <!-- ===================== ARCHITECTURE STRIP ===================== -->
+  <section>
+    <div class="container arch">
+      <div class="arch-copy">
+        <span class="eyebrow">Self-hosted by design</span>
+        <h2>Your data stays on your infrastructure</h2>
+        <p class="muted">
+          spane deploys on-prem via Docker Compose — Django API, PostgreSQL,
+          InfluxDB for metrics, OpenSearch for logs and flows, NATS, Valkey, and
+          OpenBao for secrets. Agents reach in over outbound-only mTLS; nothing
+          phones home.
+        </p>
+        <div class="arch-cta">
+          <a class="btn btn-primary" href="/docs">Deploy spane <Icon name="arrow" size={17} /></a>
+          <a class="btn btn-ghost" href="/security">Security posture</a>
+        </div>
+      </div>
+
+      <div class="arch-diagram code" aria-hidden="true">
+        <div class="code-head"><span>data flow</span><span>outbound · mTLS</span></div>
+        <pre><span class="tok-comment"># servers</span>
+agent ──▶ <span class="tok-cmd">mTLS :443</span> ─┐
+                  │
+<span class="tok-comment"># network</span>         ├──▶ <span class="tok-cmd">spane</span> ──▶ unified
+snmp · ssh ◀──────┤        alerts · logs
+gnmi/mdt ─────────┘        compliance · reports
+                  │
+flow :2055 ───────┘</pre>
+      </div>
+    </div>
+  </section>
+
+  <hr class="hr" />
+
+  <!-- ===================== CTA ===================== -->
+  <section class="cta">
+    <div class="container cta-inner">
+      <h2>One platform. One pane of glass.</h2>
+      <p class="muted">
+        Stand spane up with a single install command, enroll your first agent,
+        and add a device — in minutes.
+      </p>
+      <div class="cta-actions">
+        <a class="btn btn-primary" href="/docs">Get started</a>
+        <a class="btn btn-ghost" href="/downloads">Download the agent</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { padding-top: 76px; padding-bottom: 72px; text-align: center; }
+  .hero-title { margin: 22px auto 0; }
+  .hero-lead { margin: 22px auto 0; text-align: center; max-width: 56ch; font-size: 1.22rem; }
+  .hl { color: var(--text); font-weight: 700; }
+  .hero-cta { margin-top: 30px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+  .hero-strip {
+    margin: 52px auto 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 26px;
+    padding: 16px 26px;
+    border: 1px solid var(--border-soft);
+    background: var(--bg-elev);
+    border-radius: var(--radius);
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .hero-strip > div { display: flex; flex-direction: column; gap: 3px; text-align: center; }
+  .hero-strip .num { font-family: var(--font-mono); font-size: 0.98rem; color: var(--text); font-weight: 500; }
+  .hero-strip .lbl { font-size: 0.78rem; color: var(--text-faint); }
+  .hero-strip .vr { width: 1px; height: 30px; background: var(--border); align-self: center; }
+
+  .pillars { gap: 20px; }
+  .pillar p { margin-bottom: 18px; }
+
+  .platform-row {
+    margin-top: 34px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+  .mono-label { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; }
+  .platform-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tag {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    background: var(--bg-elev);
+    border-radius: 6px;
+    padding: 5px 10px;
+  }
+  .tag-link { color: var(--accent); border-color: var(--accent-line); background: var(--accent-soft); }
+
+  .arch { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+  .arch-copy p { margin-top: 16px; font-size: 1.02rem; }
+  .arch-cta { margin-top: 26px; display: flex; gap: 12px; flex-wrap: wrap; }
+  .arch-diagram pre { font-size: 0.82rem; line-height: 1.85; }
+
+  .cta { text-align: center; }
+  .cta-inner {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 56px 32px;
+    border: 1px solid var(--border-soft);
+    border-radius: 18px;
+    background:
+      radial-gradient(600px 240px at 50% 0%, rgba(37,99,235,0.12), transparent 70%),
+      var(--bg-elev);
+  }
+  .cta-inner p { margin: 16px auto 0; max-width: 46ch; }
+  .cta-actions { margin-top: 28px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+  @media (max-width: 820px) {
+    .arch { grid-template-columns: 1fr; gap: 32px; }
+  }
+</style>
